@@ -2,7 +2,7 @@
 
 Alle 36 Techniken sind in [jet.html](jet.html) eingebunden. Ein Häkchen bestätigt die im Code geprüfte Umsetzung, einschließlich der unten beschriebenen Näherungen. Die Beschreibungen dienen als Prüfhilfe für den Flug.
 
-Mit **B** wechselst du zwischen Automatik, klarem Himmel, Regen, Schnee und Gewitter. Die Automatik wechselt alle 22 Flugsekunden. Mit **↓** steigst du in die Wolken, mit **↑** sinkst du. **R** setzt den Flug zurück.
+Mit **B** wechselst du zwischen Automatik, klarem Himmel, Regen, Schnee und Gewitter. Die Automatik wechselt alle 22 Flugsekunden. Mit **↓** steigst du in die Wolken, mit **↑** sinkst du. **R** setzt den Flug zurück. Mit der **Leertaste** feuerst du, mit **P** pausierst du.
 
 ## 2. Beleuchtung und Reflexionen
 
@@ -60,7 +60,7 @@ Mit **B** wechselst du zwischen Automatik, klarem Himmel, Regen, Schnee und Gewi
 
 - **Licht** · Beim Laden berechnet der Simulator drei Pfade je Geländepunkt mit bis zu drei diffusen Treffern. Sonnenrichtung und indirektes Geländelicht bleiben im Flug konstant. Der Jet und die Umgebung verwenden im Flug Rasterisierung. Die drei Schattenkarten reichen bis 3,6 km. Die Vegetation verwendet ein dünnes, lichtdurchlässiges Materialmodell.
 - **Reflexionen** · Eine lokale Cubemap erfasst Himmel und vereinfachtes Gelände. Der Simulator erneuert sie nach 1,3 km oder bei größeren Wetteränderungen. Die HDR-Umgebungsbeleuchtung setzt `EXT_color_buffer_float` voraus. Ohne diese Erweiterung bleibt die einfachere Spiegelung verfügbar.
-- **Wetter** · Rayleigh- und Mie-Streuung sind analytische Näherungen. Die Wolkenschicht liegt zwischen 770 und 1.740 m über dem Nullniveau der Karte. Das HUD zeigt die Höhe über Grund. Regen und Schnee entstehen als Bildschirmeffekte. Das Gewitter erzeugt Lichtblitze.
+- **Wetter** · Rayleigh- und Mie-Streuung sind analytische Näherungen. Die Wolkenschicht liegt zwischen 770 und 1.740 m über dem Nullniveau der Karte. Das HUD zeigt die Höhe über Grund. Regentropfen bewegen sich im Raum. Der Tiefenpuffer verdeckt Tropfen hinter dem Jet und dem Gelände. Fluggeschwindigkeit und Regenstärke steuern die metallischen Tropfengeräusche. Schnee bleibt ein Bildschirmeffekt. Das Gewitter erzeugt Lichtblitze.
 - **Gelände** · Die virtuelle Textur besteht aus 64 × 64 prozedural erzeugten Kacheln. Bis zu 25 liegen gleichzeitig im Speicher. Im Modus Auto-LOD wechseln Baumgruppen bei 475 und 1.160 m die Detailstufe, Häuser bei 850 m. Die Entfernung bezieht sich auf die Gruppenmitte.
 - **Kamera** · Die Tiefenschärfe nutzt vorgefilterte Bildstufen. Die Tonwertkurve nähert ACES an. Die zeitliche Kantenglättung nutzt acht Abtastpositionen. Die Bewegungsberechnung unterscheidet den Jet anhand seiner Materialien vom Gelände. Auch die in die Flügelspitzen eingelassenen Positionslichter tragen eine Materialkennung.
 
