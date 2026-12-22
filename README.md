@@ -16,8 +16,11 @@ Save [jet.html](https://raw.githubusercontent.com/ferraro/aeon-flight/main/jet.h
 
 - Up lowers the nose. Down raises it. Left and right bank into a turn.
 - W and S increase and decrease thrust.
+- B cycles through automatic weather, clear skies, rain, snow and thunderstorms. Automatic weather changes every 22 seconds of flight.
 - Space pauses and resumes. H toggles instruments. R restarts after impact or leaving the valley.
 
 The simplified flight model uses speed, pitch, bank and thrust. Terrain contact and approximate building and bridge collisions end the flight. Trees are scenery.
 
-Three.js PBR, filtered shadow maps, screen-space ambient occlusion and reflections, single-scattering haze and filmic tone mapping run in WebGL. A height-field ray pass computes terrain sunlight visibility and a single diffuse bounce at startup. Reflections outside the visible frame use an approximate environment. The renderer uses a half-float HDR target where supported and an 8-bit fallback elsewhere. The scene uses procedural geometry and textures.
+See the [graphics checklist](CHECKLISTE.md) for all 36 techniques and their limitations. The renderer traces diffuse paths through the terrain at startup, with up to three bounces. It uses three shadow cascades, a local environment probe, moving volumetric clouds and temporal antialiasing during flight. HDR environment lighting requires WebGL 2 with EXT_color_buffer_float. The 8-bit fallback skips HDR environment prefiltering.
+
+To see the cloud layer, climb above 770 m in the valley. The HUD shows clearance above terrain, so the displayed altitude at cloud entry varies. If the terrain fills the view, press R to reset.
