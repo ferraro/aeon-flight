@@ -2,6 +2,10 @@
 
 Dieser Ablauf gilt für jedes einzelne neue oder geänderte 3D-Modell in diesem Projekt, einschließlich Varianten und Detailstufen. Ziel ist die visuelle Qualität moderner AAA-Spiele wie GTA VI. Verwende eigenständige Entwürfe und eigene oder passend lizenzierte Assets.
 
+## Wiederkehrende Objekte
+
+Entwirf für häufig platzierte Gegenstände gleich mehrere eigenständige Varianten. Unterscheide sie bereits in Silhouette, Proportionen und Aufbau. Variiere etwa bei Bäumen Kronenbreite, Wuchsrichtung, Astverteilung und Höhe des ersten grünen Astes. Nutze Drehung, Größe und Farbton zusätzlich. Durchmische die Varianten ohne erkennbare Reihen oder gleichförmige Gruppen. Behalte die Variante eines Objekts beim Wechsel der Detailstufe bei. Prüfe jede Variante einzeln und anschließend die Wirkung als Gruppe.
+
 ## Vor dem Einbau
 
 1. **Modell einzeln gestalten.** Lege reale Maße, charakteristische Silhouette, Materialwechsel, kleine Unregelmäßigkeiten und die typische Kameradistanz fest. Bearbeite jedes Modell für sich.

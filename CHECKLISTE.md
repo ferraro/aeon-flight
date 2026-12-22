@@ -71,7 +71,7 @@ Mit **B** wechselst du zwischen Automatik, klarem Himmel, Regen, Schnee und Gewi
 | Modell | Dreiecke |
 |---|---:|
 | Jet | 40.000 |
-| Fichte | 12.988 |
+| [Fichte · vier Varianten](docs/fichten/README.md) | 14.380 |
 | Haus | 14.808 |
 | Brücke | 11.208 |
 | Gelände | 14.976 |
@@ -82,4 +82,4 @@ Die Prüfung zählt Dreiecke mit endlicher, positiver Fläche. Einzelteile wie F
 
 ## Prüfumfang
 
-Ein unabhängiger Code-Review hat alle 36 Techniken und ihre Einbindung in die Renderdurchläufe geprüft. Im Offline-Browsertest wurden die Lichtpfade, alle drei Schattenkarten, beide Baumdetailstufen, der Texturcache, die Flugrichtungen sowie Szenen mit klarem Himmel, Regen, Schnee, Gewitter und innerhalb und oberhalb der Wolkenschicht geprüft. Eine isolierte visuelle Vergleichsmessung für jeden einzelnen Effekt steht aus.
+Ein unabhängiger Code-Review hat alle 36 Techniken und ihre Einbindung in die Renderdurchläufe geprüft. Im Offline-Browsertest wurden die Lichtpfade, alle drei Schattenkarten, alle drei Baumdetailstufen, der Texturcache, die Flugrichtungen sowie Szenen mit klarem Himmel, Regen, Schnee, Gewitter und innerhalb und oberhalb der Wolkenschicht geprüft. Eine isolierte visuelle Vergleichsmessung für jeden einzelnen Effekt steht aus.
