@@ -10,10 +10,12 @@ Choose **Raumschiff** (spacecraft) or **Jetpack**, then **Flug mit Ton starten**
 
 The timeline is an artistic montage. The 3D geometry, sky shaders and Web Audio soundtrack run locally. The HTML embeds Three.js r169 with its MIT notice. The main scene code follows the library in a separate module script.
 
-## VEKTOR / 01 — Alpine free flight
+## VEKTOR / 01 — Alpine air combat and free flight
 
 Save [jet.html](https://raw.githubusercontent.com/ferraro/aeon-flight/main/jet.html) locally and open it in a desktop browser with WebGL 2. This self-contained flight simulator starts in midair over a fictional 16 km × 16 km valley. Click **Flug starten** to fly. The engine and score start with the flight. Toggle them independently using **Effekte** (engine, weather and gun sounds) and **Musik**.
 
+- **Luftkampf** starts enabled. Click it to switch to **Freiflug** for a peaceful flight. Changing modes clears combat progress.
+- Steer toward a red diamond. When it turns gold, hold Space for automatic lead. Three hits destroy an interceptor. Each incoming hit costs 5% hull. At zero hull, restart with R. The debris is visual only. [See the model review and explosion](docs/modelle/README.md#abfangjäger).
 - Up lowers the nose. Down raises it. Left and right bank into a turn.
 - W and S increase and decrease thrust. Tab toggles afterburner while flying. Switching it off restores manual throttle.
 - M toggles the synthesized score. [Listen to Ridgeline](audio/Ridgeline.mp3) separately. The game synthesizes the track offline and needs no MP3 file.
@@ -28,4 +30,4 @@ See the [graphics checklist](CHECKLISTE.md) for all 36 techniques and their limi
 
 To see the cloud layer, climb above 770 m in the valley. The HUD shows clearance above terrain, so the displayed altitude at cloud entry varies. If the terrain fills the view, press R to reset.
 
-For a rain flight, select **Regen** before takeoff or append `#regen` to the local file URL. The simulator synthesizes metallic rain impacts and wind noise locally. The mix follows flight speed and rain intensity. The rain fades as the jet climbs through the cloud layer.
+For a rain flight, select **Regen** before takeoff or append `#regen` to the local file URL. The simulator synthesizes soft rain patter and wind noise locally. The mix follows flight speed and rain intensity. The rain fades as the jet climbs through the cloud layer.

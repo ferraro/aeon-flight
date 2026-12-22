@@ -20,3 +20,11 @@ Die [Flügelspitzen](finaljetdetails.jpg) tragen flache farbige Linsen in einem 
 **Tab** schaltet im Flug den Nachbrenner um. Das Hitzeflimmern wurde nach der ersten Flugprobe reduziert. Die Flammen sind ein visueller Effekt. Schub und Geschwindigkeit folgen dem vereinfachten Flugmodell.
 
 ![Flug mit Nachbrenner](burner.jpg)
+
+## Abfangjäger
+
+Beide Varianten verwenden das genietete Blech des Spielerjets. Der [dunkle Jäger](solo0.jpg) hat breite Tragflächen und gespreizte Seitenleitwerke. Der [helle Jäger](solo1.jpg) hat stärker gepfeilte Flügel und höhere Leitwerke. Die Einzelansichten zeigen je acht Drehwinkel, Ober- und Unterseite, Schrägansichten, Gegenlicht, Nahaufnahme und Entfernung. Nach der ersten Prüfung wurden die Höhenleitwerke von der Verformung der Flügel ausgenommen, die Lufteinlässe geschlossen und die leuchtenden Scheiben durch Düsen mit Ringen und Glutkern ersetzt.
+
+Im zweiten Durchgang wurden je 9.904 Dreiecke mit positiver Fläche gezählt. Der [Formationsvergleich](pair.jpg) zeigt beide Jäger in einer gestellten Szene im Tal. Beim [Abschuss im Flug](debris.jpg) rotieren alle Dreiecke einzeln und verschwinden nach drei Sekunden. Die Trümmer haben keine Kollisionsabfrage. Für Flugzeuge gilt ein vereinfachter Trefferradius.
+
+Im kurzen Chrome-Test auf Blitz bei 1920 × 1080 erreichte der Freiflug rund 60 Bilder pro Sekunde und der Luftkampf mit zwei Abschüssen rund 53. Die Messung dauerte je 6,2 Sekunden und erfolgte vor der letzten Anpassung der Zielanzeige und des Schadens.
