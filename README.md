@@ -14,7 +14,7 @@ The timeline is an artistic montage. The 3D geometry, sky shaders and Web Audio 
 
 Save [jet.html](https://raw.githubusercontent.com/ferraro/aeon-flight/main/jet.html) locally and open it in a desktop browser with WebGL 2. This self-contained flight simulator starts in midair over a fictional 16 km × 16 km valley. Click **Flug starten** to fly. Click **Ton an** for the synthesized engine.
 
-- Up and down pitch the nose up and down. Left and right bank into a turn.
+- Up lowers the nose. Down raises it. Left and right bank into a turn.
 - W and S increase and decrease thrust.
 - Space pauses and resumes. H toggles instruments. R restarts after impact or leaving the valley.
 

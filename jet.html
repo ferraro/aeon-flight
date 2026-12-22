@@ -5,7 +5,7 @@
 <canvas></canvas><main><header><b><i>◢◢</i> VEKTOR / 01</b><div><button id="audio">Ton an</button> <button id="pause" hidden>Pause</button></div></header>
 <div id="panel"><small id="status">FREIFLUG　 /　 ALPEN</small><h1 id="title">Talflug</h1><button id="go" disabled>Gelände laden …</button></div>
 <div hidden id="aim">─◦─</div>
-<footer><div><small>KM/H</small><strong id="speed">540</strong></div><div id="help">↑ ↓ Nicken　 ← → Kurven　 W S Schub<br>Leertaste Pause　 R Neustart　 H HUD</div><div id="right"><small>M ÜBER GRUND</small><strong id="alt">–</strong></div></footer></main>
+<footer><div><small>KM/H</small><strong id="speed">540</strong></div><div id="help">↑ Sinken　 ↓ Steigen　 ← → Kurven　 W S Schub<br>Leertaste Pause　 R Neustart　 H HUD</div><div id="right"><small>M ÜBER GRUND</small><strong id="alt">–</strong></div></footer></main>
 <script>window.onerror=()=>{document.querySelector('#title').textContent='WebGL 2 prüfen';document.querySelector('#go').hidden=true}</script>
 <script>
 /*!
@@ -4260,7 +4260,7 @@ function fly(dt) {
   thrust = clamp(thrust + (key("KeyW") - key("KeyS")) * dt * 0.45);
   velocity += (70 + 160 * thrust - velocity - 42 * sin(pitch)) * dt * 0.62;
   bank += ((key("ArrowLeft") - key("ArrowRight")) * 1.25 - bank) * (1 - Math.exp(-dt * 3.3));
-  pitch = clamp(pitch + dt * 0.54 * (key("ArrowUp") - key("ArrowDown")), -1.06, 1.06);
+  pitch = clamp(pitch + dt * 0.54 * (key("ArrowDown") - key("ArrowUp")), -1.06, 1.06);
   heading += dt * 31 * Math.tan(bank) / velocity;
   jet.position.addScaledVector(offset.set(-sin(heading) * cos(pitch), sin(pitch), -cos(heading) * cos(pitch)), dt * velocity);
   elapsed += dt;
