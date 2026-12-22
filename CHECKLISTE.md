@@ -66,19 +66,19 @@ Mit **B** wechselst du zwischen Automatik, klarem Himmel, Regen, Schnee und Gewi
 
 ## Modellgeometrie
 
-**40k überall** ist beim Start aktiv. **L** schaltet die automatische Detailwahl ein und wieder aus. Die angegebenen Werte gelten pro vollständigem sichtbarem Modell, unabhängig von der Anzahl der Instanzen.
+**Auto-LOD** ist beim Start aktiv. **L** schaltet die automatische Detailwahl ein und wieder aus. Die angegebenen Werte gelten pro vollständigem sichtbarem Modell, unabhängig von der Anzahl der Instanzen.
 
 | Modell | Dreiecke |
 |---|---:|
-| Jet | 66.688 |
-| Fichte | 46.268 |
-| Haus | 45.144 |
-| Brücke | 59.112 |
-| Gelände | 819.200 |
-| Wasser | 80.000 |
-| Himmel | 49.728 |
+| Jet | 40.000 |
+| Fichte | 12.988 |
+| Haus | 14.808 |
+| Brücke | 11.208 |
+| Gelände | 14.976 |
+| Wasser | 14.112 |
+| Himmel | 14.160 |
 
-Die Prüfung zählt Dreiecke mit endlicher, positiver Fläche. Einzelteile wie Flügel oder Fenster gehören zum jeweiligen Gesamtmodell. Hilfsgeometrien für Schatten, Spiegelungen und Bildschirmeffekte sind von der Mindestzahl ausgenommen. Auto-LOD reduziert die Dreieckszahl entfernter Bäume und Häuser.
+Die Prüfung zählt Dreiecke mit endlicher, positiver Fläche. Einzelteile wie Flügel oder Fenster gehören zum jeweiligen Gesamtmodell. Hilfsgeometrien für Schatten, Spiegelungen und Bildschirmeffekte sind von der Obergrenze ausgenommen. Auto-LOD reduziert die Dreieckszahl entfernter Bäume und Häuser.
 
 ## Prüfumfang
 

@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#182c32;color:#fff;font:13px system-ui}canvas{width:100vw;height:100dvh;display:block}main{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0b1c2933,transparent 28%,transparent 69%,#04161d99);text-shadow:0 2px 6px #0008}header,footer{position:absolute;left:4%;right:4%;display:flex;align-items:center;justify-content:space-between}header{top:5%}footer{bottom:5%}b,small{font:600 11px ui-monospace,monospace;letter-spacing:2px}b{font-size:15px}i{color:#ffb558;font-style:normal}button{pointer-events:auto;font:600 13px system-ui;border:1px solid #fff6;border-radius:26px;padding:11px 18px;background:#10232b99;color:white;cursor:pointer}button:hover{background:#32464a}#go{background:#ffd082;color:#19292f;border:none;padding:14px 26px}#panel{position:absolute;top:17%;width:100%;text-align:center}h1{font-size:clamp(34px,6vw,86px);font-weight:300;letter-spacing:.13em;margin:.08em 0 .23em .13em}strong{font:400 clamp(22px,3vw,42px) ui-monospace,monospace;display:block}#help{text-align:center;line-height:1.9}#right{text-align:right}#aim{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font:20px monospace;color:#e3ffea} [hidden]{display:none!important}@media(max-width:700px){#help{font-size:10px;width:47%}small{font-size:9px;letter-spacing:1px}button{padding:7px;font-size:11px}header b{font-size:9px;letter-spacing:0}b{font-size:11px}}@media(max-height:500px){#panel{top:13%}h1{font-size:26px}}
 button[aria-pressed=true]{color:#10232b;background:#ffd082}@media(max-width:530px){header{flex-wrap:wrap;gap:6px}header b{width:100%}#panel{top:21%}}</style>
-<canvas></canvas><main><header><b><i>◢◢</i> VEKTOR / 01</b><div><button id="detail" aria-pressed="true">40k überall</button> <button id="weather">Auto · Klar</button> <button id="audio">Ton an</button> <button id="pause" hidden>Pause</button></div></header>
+<canvas></canvas><main><header><b><i>◢◢</i> VEKTOR / 01</b><div><button id="detail" aria-pressed="false">Auto-LOD</button> <button id="weather">Auto · Klar</button> <button id="audio">Ton an</button> <button id="pause" hidden>Pause</button></div></header>
 <div id="panel"><small id="status">FREIFLUG　 /　 ALPEN</small><h1 id="title">Talflug</h1><button id="go" disabled>Gelände laden …</button></div>
 <div hidden id="aim">─◦─</div>
 <footer><div><small>KM/H</small><strong id="speed">540</strong></div><div id="help">↑ Sinken　 ↓ Steigen　 ← → Kurven　 W S Schub　 B Wetter<br>Leertaste Pause　 R Neustart　 H HUD　 L Details</div><div id="right"><small>M ÜBER GRUND</small><strong id="alt">–</strong></div></footer></main>
@@ -4191,7 +4191,7 @@ function mesh(parent, geo, mat, x = 0, y = 0, z = 0) {
   m.castShadow = m.receiveShadow = true;
   return m;
 }
-const sky = mesh(scene, new T.SphereGeometry(16e3, 224, 112), new T.ShaderMaterial({
+const sky = mesh(scene, new T.SphereGeometry(16e3, 120, 60), new T.ShaderMaterial({
   side: T.BackSide,
   depthWrite: false,
   uniforms: { sun: { value: sunDir }, haze: { value: 0.23 } },
@@ -4218,9 +4218,8 @@ const sky = mesh(scene, new T.SphereGeometry(16e3, 224, 112), new T.ShaderMateri
 sky.castShadow = false;
 sky.renderOrder = -5;
 const N = 640, step = 25, half = N * step / 2, stride = N + 1;
-const ground = new T.PlaneGeometry(half * 2, half * 2, N, N);
-ground.rotateX(-PI / 2);
-const pos = ground.attributes.position, H = new Float32Array(pos.count), base = new Float32Array(pos.count * 3);
+const pos = { count: stride * stride, getX: (i) => i % stride * step - half, getZ: (i) => floor(i / stride) * step - half };
+const H = new Float32Array(pos.count), base = new Float32Array(pos.count * 3);
 const grid = Float32Array.from({ length: 65536 }, rand);
 function noise(x, z) {
   let i = floor(x), j = floor(z), u = x - i, v = z - j;
@@ -4235,7 +4234,6 @@ for (let i = 0; i < pos.count; i++) {
   for (let j = 0; j < 7; j++, w *= 0.51) n += w * (1 - abs(2 * noise(x / (1850 * w) + 31, z / (1850 * w) + 15) - 1));
   let slope = clamp((d - 530) / 2500), h = (d - 96) * 0.098 + noise(x / 300, z / 280) * clamp((d - 100) / 230) * 42 + Math.pow(slope, 1.32) * max(0, n - 0.38) * 1550;
   H[i] = h;
-  pos.setY(i, h);
 }
 const neighbors = [-stride - 1, -stride, -stride + 1, -1, 1, stride - 1, stride, stride + 1];
 function interior(i) {
@@ -4269,9 +4267,13 @@ for (let pass2 = 0; pass2 < 4; pass2++) for (let i = stride; i < H.length - stri
     H[i + d] += slip;
   }
 }
-for (let i = 0; i < H.length; i++) pos.setY(i, H[i]);
-ground.computeVertexNormals();
-const norm = ground.attributes.normal;
+const norm = new T.BufferAttribute(new Float32Array(H.length * 3), 3);
+for (let i = 0; i < H.length; i++) {
+  const dx = H[i % stride ? i - 1 : i] - H[i % stride < N ? i + 1 : i];
+  const dz = H[max(0, i - stride)] - H[min(H.length - 1, i + stride)];
+  const len = Math.hypot(dx, 2 * step, dz);
+  norm.setXYZ(i, dx / len, 2 * step / len, dz / len);
+}
 for (let i = 0; i < pos.count; i++) {
   let x = pos.getX(i), z = pos.getZ(i), h = H[i], s = norm.getY(i);
   const c = new C(5466157).lerp(new C(12168285), noise(floor(x / 220), floor(z / 310)) * 0.89);
@@ -4339,9 +4341,49 @@ for (let i = stride; i < bounce.length / 3 - stride; i++) {
   }
 }
 bounce.set(filtered);
-ground.setAttribute("color", new T.BufferAttribute(base, 3));
-ground.setAttribute("bounce", new T.BufferAttribute(bounce, 3));
-ground.setAttribute("visibility", new T.BufferAttribute(visibility, 1));
+const columns = 72, rows = 104, rowWidth = columns + 1;
+const ground = new T.PlaneGeometry(16e3, 16e3, columns, rows);
+const gp = ground.attributes.position;
+const offsets = Array.from({ length: rowWidth }, (_, i) => {
+  const d = i - columns / 2;
+  return 48 * d + Math.sign(d) * Math.pow(abs(d) / 36, 2.4) * 6772;
+});
+const terrainColor = [], terrainBounce = [], terrainVisibility = [];
+for (let j = 0; j <= rows; j++) {
+  const z = 16e3 * j / rows - half;
+  for (let k = 0; k <= columns; k++) {
+    const x = river(z) + offsets[k], i = j * rowWidth + k;
+    const u = clamp((x + half) / step, 0, N - 1e-5), v = clamp((z + half) / step, 0, N - 1e-5);
+    const a = floor(v) * stride + floor(u), f = u % 1, g = v % 1;
+    const y = (1 - g) * ((1 - f) * H[a] + f * H[a + 1]) + g * ((1 - f) * H[a + stride] + f * H[a + stride + 1]);
+    gp.setXYZ(i, x, y, z);
+    const p = Math.round(v) * stride + Math.round(u);
+    for (let ch = 0; ch < 3; ch++) {
+      terrainColor.push(base[3 * p + ch]);
+      terrainBounce.push(bounce[3 * p + ch]);
+    }
+    terrainVisibility.push(visibility[p]);
+  }
+}
+ground.computeVertexNormals();
+ground.setAttribute("color", new T.Float32BufferAttribute(terrainColor, 3));
+ground.setAttribute("bounce", new T.Float32BufferAttribute(terrainBounce, 3));
+ground.setAttribute("visibility", new T.Float32BufferAttribute(terrainVisibility, 1));
+function height(x, z) {
+  const row = clamp(floor((z + half) * rows / 16e3), 0, rows - 1), start2 = row * rowWidth;
+  const t = clamp((z - gp.getZ(start2)) / (gp.getZ(start2 + rowWidth) - gp.getZ(start2)));
+  const local = x - (1 - t) * gp.getX(start2 + columns / 2) - t * gp.getX(start2 + rowWidth + columns / 2);
+  let lo = 0, hi = columns;
+  while (hi - lo > 1) {
+    const mid = hi + lo >> 1;
+    if (local < offsets[mid]) hi = mid;
+    else lo = mid;
+  }
+  const a = start2 + lo, b = a + rowWidth;
+  const f = clamp((local - offsets[lo]) / (offsets[hi] - offsets[lo]));
+  const y = f + t <= 1 ? (1 - f - t) * gp.getY(a) + t * gp.getY(b) + f * gp.getY(a + 1) : (f + t - 1) * gp.getY(b + 1) + (1 - f) * gp.getY(b) + (1 - t) * gp.getY(a + 1);
+  return max(0, y);
+}
 const detail = new Uint8Array(512 * 512);
 for (let i = 0; i < detail.length; i++) {
   const x = i % 512, y = floor(i / 512);
@@ -4418,12 +4460,6 @@ earth.onBeforeCompile = (s) => {
  diffuseColor.rgb=mix(diffuseColor.rgb,soil,.8);`);
 };
 mesh(scene, ground, earth).castShadow = false;
-function height(x, z) {
-  let a = clamp((x + half) / step, 0, N - 1e-3), b = clamp((z + half) / step, 0, N - 1e-3), i = floor(a) + floor(b) * stride;
-  a %= 1;
-  b %= 1;
-  return max(0, (1 - b) * (H[i] * (1 - a) + H[i + 1] * a) + b * (H[i + stride] * (1 - a) + H[i + stride + 1] * a));
-}
 function reflective(color, metalness, roughness, tag) {
   const m = new T.MeshStandardMaterial({ color, metalness, roughness });
   m.onBeforeCompile = (s) => {
@@ -4432,7 +4468,7 @@ function reflective(color, metalness, roughness, tag) {
   m.customProgramCacheKey = () => String(tag);
   return m;
 }
-const water = mesh(scene, new T.PlaneGeometry(16e3, 16e3, 200, 200), reflective(2385268, 0.24, 0.21, 0.23));
+const water = mesh(scene, new T.PlaneGeometry(16e3, 16e3, 84, 84), reflective(2385268, 0.24, 0.21, 0.23));
 water.rotation.x = -PI / 2;
 water.castShadow = false;
 const surfacePoints = water.geometry.attributes.position;
@@ -4538,21 +4574,21 @@ class Model {
 function spruce() {
   const m = new Model(), bark = new C(9987400);
   m.limb(new V(0, -0.52, 0), new V(0, 0.5, 0), 0.066, 9e-3, bark, 14);
-  for (let ring = 0; ring < 17; ring++) {
-    const t = ring / 17;
+  for (let ring = 0; ring < 12; ring++) {
+    const t = ring / 12;
     for (let j = 0; j < 10; j++) {
       const angle = j * 0.628319 + ring * 2.4 + 0.12 * sin(j * 17 + ring);
       const dx = cos(angle), dz = sin(angle), span = (1 - t) * (0.93 + 0.12 * sin(j * 52 + ring));
       const root = new V(0, -0.27 + 0.76 * t, 0);
       const tip = root.clone().add(new V(dx * span, -0.085 * span, dz * span));
       m.limb(root, tip, 0.023 * (1 - t) + 3e-3, 3e-3, bark);
-      for (let k = 0; k < 13; k++) for (let side2 of [-1, 1]) {
-        const f = (k + 0.5) / 14;
+      for (let k = 0; k < 6; k++) for (let side2 of [-1, 1]) {
+        const f = (k + 0.5) / 6.5;
         const a = root.clone().lerp(tip, f);
         const w = span * (0.32 - 0.2 * f), out = span * (0.14 + 0.025 * sin(k * 9));
         const b = a.clone().add(new V(dx * out - side2 * dz * w, (-0.056 + 0.052 * sin(k * 3 + ring + j)) * span, dz * out + side2 * dx * w));
         const color = new C(15859679).multiplyScalar(0.69 + 0.23 * sin(k * 27 + ring + j) + 0.48 * t);
-        m.limb(a, b, 0.071 * (1 - t) + 6e-3, 5e-3, color, 5);
+        m.limb(a, b, 0.071 * (1 - t) + 6e-3, 5e-3, color, 4);
       }
     }
   }
@@ -4567,9 +4603,9 @@ function chalet(full) {
   for (const s of [-1, 1]) {
     const tilt = s * Math.atan(0.5);
     m.box(0, 8.85, s * 4, 21, 0.35, 9.05, 7877411, tilt);
-    if (full) for (let row = 0; row < 26; row++) for (let column = 0; column < 68; column++) {
-      const z = (row + 0.5) * 8 / 26;
-      m.box((column - 33.5) * 21 / 68, 11.12 - z * 0.5, z * s, 0.301, 0.109, 0.389, new C(10635050).multiplyScalar(0.9 + 0.15 * sin(column * 5 + row)), tilt + 0.046 * s);
+    if (full) for (let row = 0; row < 14; row++) for (let column = 0; column < 36; column++) {
+      const z = (row + 0.5) * 8 / 14;
+      m.box((column - 17.5) * 21 / 36, 11.12 - z * 0.5, z * s, 0.57, 0.13, 0.69, new C(10635050).multiplyScalar(0.9 + 0.15 * sin(column * 5 + row)), tilt + 0.046 * s);
     }
     for (let j = 0; j < 13; j++) m.box(s * 9.51, 7.15 + j * 0.29, 0, 0.18, 0.3, 13.7 - j * 1.04, wood);
     for (let x = -7; x <= 7; x += 3.5) for (let y of [0, 4.4]) {
@@ -4600,10 +4636,10 @@ function viaduct() {
   for (let s of [-1, 1]) {
     m.box(0, -2, s * 6, 810, 1.4, 1.8, 5395027);
     m.box(0, 1.63, s * 8.4, 810, 0.035, 0.16, 15658702);
-    for (let j = -400; j <= 400; j++) {
+    m.box(0, 2.9, s * 10, 808, 0.13, 0.16, 12502472);
+    m.box(0, 2.28, s * 10, 808, 0.092, 0.11, 8620433);
+    for (let j = -404; j <= 404; j += 2) {
       m.box(j, 2.21, s * 10, 0.098, 1.44, 0.14, 6185313);
-      m.box(j, 2.9, s * 10, 1, 0.13, 0.16, 12502472);
-      m.box(j, 2.28, s * 10, 1, 0.092, 0.11, 8620433);
     }
   }
   for (let j = -40; j <= 40; j++) m.box(j * 10, 1.624, 0, 5, 0.05, 0.22, 16773045);
@@ -4638,7 +4674,7 @@ foliage.onBeforeCompile = (s) => {
 const distant = new T.ConeGeometry(0.87, 1, 5), stands = [], villages = [];
 for (const g of [pine, distant]) g.setAttribute("color", new T.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
 const buildings = new T.MeshStandardMaterial({ roughness: 0.82, vertexColors: true });
-let fullDetail = true;
+let fullDetail = false;
 const silhouette = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: T.DoubleSide });
 const treeDepth = pine.clone();
 treeDepth.setDrawRange(0, 0);
@@ -4684,7 +4720,7 @@ function updateForest(p) {
 }
 $("#detail").onclick = () => {
   fullDetail = !fullDetail;
-  $("#detail").textContent = fullDetail ? "40k \xFCberall" : "Auto-LOD";
+  $("#detail").textContent = fullDetail ? "Volle Details" : "Auto-LOD";
   $("#detail").setAttribute("aria-pressed", String(fullDetail));
   historyValid = false;
   if (!running) draw();
@@ -4694,9 +4730,9 @@ scene.add(jet);
 const paint = reflective(9016732, 0.31, 0.47, 0.77), rim = reflective(4543325, 0.46, 0.32, 0.71), glass = reflective(2574425, 0.38, 0.12, 0.48);
 const graphite = new T.MeshStandardMaterial({ color: 1909030, metalness: 0.4, roughness: 0.5 }), stripe = new T.MeshStandardMaterial({ color: 14700576 });
 function hull(mat, x, sections) {
-  const points = [], idx = [], count = 96;
-  for (let ring = 0; ring <= (sections.length - 1) * 11; ring++) {
-    const i = min(floor(ring / 11), sections.length - 2), t = ring / 11 - i;
+  const points = [], idx = [], count = 56;
+  for (let ring = 0; ring <= (sections.length - 1) * 10; ring++) {
+    const i = min(floor(ring / 10), sections.length - 2), t = ring / 10 - i;
     const a = sections[max(0, i - 1)], b = sections[i], c = sections[i + 1], d = sections[min(i + 2, sections.length - 1)];
     const [z, w, h, y] = b.map((v, k) => {
       if (!k) return v + (c[k] - v) * t;
@@ -4780,7 +4816,7 @@ for (let s of [-1, 1]) {
   let fire = mesh(jet, new T.PlaneGeometry(3.1, 3.1), exhaust, s * 0.93, 0, 7.29);
   fire.castShadow = false;
   flames.push(fire);
-  const lamp = mesh(jet, new T.SphereGeometry(0.11, 8, 6), new T.MeshBasicMaterial({ color: s > 0 ? new C(0.1, 6, 0.8) : new C(6, 0.03, 0.01) }), s * 6.66, 0.08, 4.66);
+  const lamp = mesh(jet, new T.SphereGeometry(0.11, 8, 9), new T.MeshBasicMaterial({ color: s > 0 ? new C(0.1, 6, 0.8) : new C(6, 0.03, 0.01) }), s * 6.66, 0.08, 4.66);
 }
 function triangleCount(g) {
   return (g.index?.count ?? g.attributes.position.count) / 3;
@@ -4795,20 +4831,18 @@ const modelCounts = {
   Himmel: triangleCount(sky.geometry)
 };
 for (const [name, n] of Object.entries(modelCounts)) {
-  if (n < 4e4) throw new Error(name + " unterschreitet 40.000 Dreiecke");
+  if (name === "Jet" ? n !== 4e4 : n > 15e3) throw new Error("Dreiecksbudget verletzt bei " + name + " (" + n + ")");
 }
 $("#detail").title = Object.entries(modelCounts).map(([name, n]) => name + " \xB7 " + n.toLocaleString("de-DE")).join("\n") + "\nVolle Details in allen Entfernungen k\xF6nnen die Bildrate senken.";
 const hdr = renderer.extensions.has("EXT_color_buffer_float");
 const capture = new T.Scene(), captureSky = sky.clone();
 capture.add(captureSky);
-const proxy = new T.PlaneGeometry(16e3, 16e3, 128, 128);
-proxy.rotateX(-PI / 2);
+const proxy = ground.clone();
 const colors = [];
-for (let i = 0; i < proxy.attributes.position.count; i++) {
-  const j = floor(i / 129) * 5 * stride + i % 129 * 5;
-  proxy.attributes.position.setY(i, max(0, H[j]));
-  const weight = visibility[j] * 0.66 + 0.36;
-  colors.push(...H[j] <= 0 ? [0.045, 0.18, 0.22] : [base[3 * j] * weight, base[3 * j + 1] * weight, base[3 * j + 2] * weight]);
+for (let i = 0; i < gp.count; i++) {
+  const weight = terrainVisibility[i] * 0.66 + 0.36;
+  proxy.attributes.position.setY(i, max(0, gp.getY(i)));
+  colors.push(...gp.getY(i) <= 0 ? [0.045, 0.18, 0.22] : terrainColor.slice(i * 3, i * 3 + 3).map((c) => c * weight));
 }
 proxy.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
 mesh(capture, proxy, new T.MeshBasicMaterial({ vertexColors: true }));

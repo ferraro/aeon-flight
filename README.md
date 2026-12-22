@@ -16,7 +16,7 @@ Save [jet.html](https://raw.githubusercontent.com/ferraro/aeon-flight/main/jet.h
 
 - Up lowers the nose. Down raises it. Left and right bank into a turn.
 - W and S increase and decrease thrust.
-- L toggles **40k überall** (default) and **Auto-LOD**. Full detail keeps at least 40,000 triangles per complete visible model at all distances. For smoother flight, Auto-LOD simplifies distant trees and houses. Hover over the detail button for triangle counts.
+- L toggles **Auto-LOD** (default) and **Volle Details**. The aircraft uses 40,000 triangles. Other models use up to 15,000 triangles each. For smoother flight, Auto-LOD simplifies distant trees and houses. Hover over the detail button for triangle counts.
 - B cycles through automatic weather, clear skies, rain, snow and thunderstorms. Automatic weather changes every 22 seconds of flight.
 - Space pauses and resumes. H toggles instruments. R restarts after impact or leaving the valley.
 
