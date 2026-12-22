@@ -12,10 +12,11 @@ The timeline is an artistic montage. The 3D geometry, sky shaders and Web Audio 
 
 ## VEKTOR / 01 — Alpine free flight
 
-Save [jet.html](https://raw.githubusercontent.com/ferraro/aeon-flight/main/jet.html) locally and open it in a desktop browser with WebGL 2. This self-contained flight simulator starts in midair over a fictional 16 km × 16 km valley. Click **Flug starten** to fly. Click **Ton an** for the synthesized engine.
+Save [jet.html](https://raw.githubusercontent.com/ferraro/aeon-flight/main/jet.html) locally and open it in a desktop browser with WebGL 2. This self-contained flight simulator starts in midair over a fictional 16 km × 16 km valley. Click **Flug starten** to fly. The engine and score start with the flight. Toggle them independently using **Motor** and **Musik**.
 
 - Up lowers the nose. Down raises it. Left and right bank into a turn.
-- W and S increase and decrease thrust.
+- W and S increase and decrease thrust. Tab toggles afterburner while flying. Switching it off restores manual throttle.
+- M toggles the synthesized score. [Listen to Ridgeline](audio/Ridgeline.mp3) separately. The game synthesizes the track offline and needs no MP3 file.
 - L toggles **Auto-LOD** (default) and **Volle Details**. The aircraft uses 40,000 triangles. Other models use up to 15,000 triangles each. For smoother flight, Auto-LOD simplifies distant trees and houses. Hover over the detail button for triangle counts.
 - B cycles through automatic weather, clear skies, rain, snow and thunderstorms. Automatic weather changes every 22 seconds of flight.
 - Space pauses and resumes. H toggles instruments. R restarts after impact or leaving the valley.

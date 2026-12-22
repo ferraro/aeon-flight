@@ -4,10 +4,10 @@ Vier Wuchsformen teilen sich zwei eingebettete Texturen für Rinde und Nadelzwei
 
 | Wuchs | Anzahl | Einzelansichten | Nahansicht, Licht und Distanz | Drehung in 30°-Schritten |
 |---|---:|---|---|---|
-| Klassisch | 6.496 | [Ansichten](0-sides.jpg) | [Details](0-details.jpg) | [Rundum](0-spin.jpg) |
-| Schmal mit tiefen Ästen | 6.548 | [Ansichten](1-sides.jpg) | [Details](1-details.jpg) | [Rundum](1-spin.jpg) |
-| Breit mit hohem Astansatz | 6.642 | [Ansichten](2-sides.jpg) | [Details](2-details.jpg) | [Rundum](2-spin.jpg) |
-| Windgeprägt | 6.638 | [Ansichten](3-sides.jpg) | [Details](3-details.jpg) | [Rundum](3-spin.jpg) |
+| Klassisch | 6.402 | [Ansichten](0-sides.jpg) | [Details](0-details.jpg) | [Rundum](0-spin.jpg) |
+| Schmal mit tiefen Ästen | 6.458 | [Ansichten](1-sides.jpg) | [Details](1-details.jpg) | [Rundum](1-spin.jpg) |
+| Breit mit hohem Astansatz | 6.542 | [Ansichten](2-sides.jpg) | [Details](2-details.jpg) | [Rundum](2-spin.jpg) |
+| Windgeprägt | 6.544 | [Ansichten](3-sides.jpg) | [Details](3-details.jpg) | [Rundum](3-spin.jpg) |
 
 ## Sichtprüfung
 

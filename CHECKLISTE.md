@@ -62,7 +62,7 @@ Mit **B** wechselst du zwischen Automatik, klarem Himmel, Regen, Schnee und Gewi
 - **Reflexionen** · Eine lokale Cubemap erfasst Himmel und vereinfachtes Gelände. Der Simulator erneuert sie nach 1,3 km oder bei größeren Wetteränderungen. Die HDR-Umgebungsbeleuchtung setzt `EXT_color_buffer_float` voraus. Ohne diese Erweiterung bleibt die einfachere Spiegelung verfügbar.
 - **Wetter** · Rayleigh- und Mie-Streuung sind analytische Näherungen. Die Wolkenschicht liegt zwischen 770 und 1.740 m über dem Nullniveau der Karte. Das HUD zeigt die Höhe über Grund. Regen und Schnee entstehen als Bildschirmeffekte. Das Gewitter erzeugt Lichtblitze.
 - **Gelände** · Die virtuelle Textur besteht aus 64 × 64 prozedural erzeugten Kacheln. Bis zu 25 liegen gleichzeitig im Speicher. Im Modus Auto-LOD wechseln Baumgruppen bei 475 und 1.160 m die Detailstufe, Häuser bei 850 m. Die Entfernung bezieht sich auf die Gruppenmitte.
-- **Kamera** · Die Tiefenschärfe nutzt vorgefilterte Bildstufen. Die Tonwertkurve nähert ACES an. Die zeitliche Kantenglättung nutzt acht Abtastpositionen. Die Bewegungsberechnung unterscheidet den Jet anhand seiner Materialien vom Gelände. Die beiden kleinen Positionslichter haben keine eigene Bewegungskennung.
+- **Kamera** · Die Tiefenschärfe nutzt vorgefilterte Bildstufen. Die Tonwertkurve nähert ACES an. Die zeitliche Kantenglättung nutzt acht Abtastpositionen. Die Bewegungsberechnung unterscheidet den Jet anhand seiner Materialien vom Gelände. Auch die in die Flügelspitzen eingelassenen Positionslichter tragen eine Materialkennung.
 
 ## Modellgeometrie
 
@@ -72,7 +72,7 @@ Mit **B** wechselst du zwischen Automatik, klarem Himmel, Regen, Schnee und Gewi
 |---|---:|
 | Jet | 40.000 |
 | [Fichte · vier Varianten](docs/fichten/README.md) | 14.380 |
-| Haus | 14.808 |
+| [Sechs Haustypen](docs/modelle/README.md) | 1.924 bis 11.584 |
 | Brücke | 11.208 |
 | Gelände | 14.976 |
 | Wasser | 14.112 |
