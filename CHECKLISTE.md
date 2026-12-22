@@ -61,8 +61,24 @@ Mit **B** wechselst du zwischen Automatik, klarem Himmel, Regen, Schnee und Gewi
 - **Licht** · Beim Laden berechnet der Simulator drei Pfade je Geländepunkt mit bis zu drei diffusen Treffern. Sonnenrichtung und indirektes Geländelicht bleiben im Flug konstant. Der Jet und die Umgebung verwenden im Flug Rasterisierung. Die drei Schattenkarten reichen bis 3,6 km. Die Vegetation verwendet ein dünnes, lichtdurchlässiges Materialmodell.
 - **Reflexionen** · Eine lokale Cubemap erfasst Himmel und vereinfachtes Gelände. Der Simulator erneuert sie nach 1,3 km oder bei größeren Wetteränderungen. Die HDR-Umgebungsbeleuchtung setzt `EXT_color_buffer_float` voraus. Ohne diese Erweiterung bleibt die einfachere Spiegelung verfügbar.
 - **Wetter** · Rayleigh- und Mie-Streuung sind analytische Näherungen. Die Wolkenschicht liegt zwischen 770 und 1.740 m über dem Nullniveau der Karte. Das HUD zeigt die Höhe über Grund. Regen und Schnee entstehen als Bildschirmeffekte. Das Gewitter erzeugt Lichtblitze.
-- **Gelände** · Die virtuelle Textur besteht aus 64 × 64 prozedural erzeugten Kacheln. Bis zu 25 liegen gleichzeitig im Speicher. Die Baumgruppen wechseln in 1.160 m Entfernung die Detailstufe.
+- **Gelände** · Die virtuelle Textur besteht aus 64 × 64 prozedural erzeugten Kacheln. Bis zu 25 liegen gleichzeitig im Speicher. Im Modus Auto-LOD wechseln Baumgruppen bei 475 und 1.160 m die Detailstufe, Häuser bei 850 m. Die Entfernung bezieht sich auf die Gruppenmitte.
 - **Kamera** · Die Tiefenschärfe nutzt vorgefilterte Bildstufen. Die Tonwertkurve nähert ACES an. Die zeitliche Kantenglättung nutzt acht Abtastpositionen. Die Bewegungsberechnung unterscheidet den Jet anhand seiner Materialien vom Gelände. Die beiden kleinen Positionslichter haben keine eigene Bewegungskennung.
+
+## Modellgeometrie
+
+**40k überall** ist beim Start aktiv. **L** schaltet die automatische Detailwahl ein und wieder aus. Die angegebenen Werte gelten pro vollständigem sichtbarem Modell, unabhängig von der Anzahl der Instanzen.
+
+| Modell | Dreiecke |
+|---|---:|
+| Jet | 66.688 |
+| Fichte | 46.268 |
+| Haus | 45.144 |
+| Brücke | 59.112 |
+| Gelände | 819.200 |
+| Wasser | 80.000 |
+| Himmel | 49.728 |
+
+Die Prüfung zählt Dreiecke mit endlicher, positiver Fläche. Einzelteile wie Flügel oder Fenster gehören zum jeweiligen Gesamtmodell. Hilfsgeometrien für Schatten, Spiegelungen und Bildschirmeffekte sind von der Mindestzahl ausgenommen. Auto-LOD reduziert die Dreieckszahl entfernter Bäume und Häuser.
 
 ## Prüfumfang
 

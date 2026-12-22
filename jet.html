@@ -1,11 +1,11 @@
 <!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vektor 01 · Talflug</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#182c32;color:#fff;font:13px system-ui}canvas{width:100vw;height:100dvh;display:block}main{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0b1c2933,transparent 28%,transparent 69%,#04161d99);text-shadow:0 2px 6px #0008}header,footer{position:absolute;left:4%;right:4%;display:flex;align-items:center;justify-content:space-between}header{top:5%}footer{bottom:5%}b,small{font:600 11px ui-monospace,monospace;letter-spacing:2px}b{font-size:15px}i{color:#ffb558;font-style:normal}button{pointer-events:auto;font:600 13px system-ui;border:1px solid #fff6;border-radius:26px;padding:11px 18px;background:#10232b99;color:white;cursor:pointer}button:hover{background:#32464a}#go{background:#ffd082;color:#19292f;border:none;padding:14px 26px}#panel{position:absolute;top:17%;width:100%;text-align:center}h1{font-size:clamp(34px,6vw,86px);font-weight:300;letter-spacing:.13em;margin:.08em 0 .23em .13em}strong{font:400 clamp(22px,3vw,42px) ui-monospace,monospace;display:block}#help{text-align:center;line-height:1.9}#right{text-align:right}#aim{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font:20px monospace;color:#e3ffea} [hidden]{display:none!important}@media(max-width:700px){#help{font-size:10px;width:47%}small{font-size:9px;letter-spacing:1px}button{padding:7px;font-size:11px}header b{font-size:9px;letter-spacing:0}b{font-size:11px}}@media(max-height:500px){#panel{top:13%}h1{font-size:26px}}
-</style>
-<canvas></canvas><main><header><b><i>◢◢</i> VEKTOR / 01</b><div><button id="weather">Auto · Klar</button> <button id="audio">Ton an</button> <button id="pause" hidden>Pause</button></div></header>
+button[aria-pressed=true]{color:#10232b;background:#ffd082}@media(max-width:530px){header{flex-wrap:wrap;gap:6px}header b{width:100%}#panel{top:21%}}</style>
+<canvas></canvas><main><header><b><i>◢◢</i> VEKTOR / 01</b><div><button id="detail" aria-pressed="true">40k überall</button> <button id="weather">Auto · Klar</button> <button id="audio">Ton an</button> <button id="pause" hidden>Pause</button></div></header>
 <div id="panel"><small id="status">FREIFLUG　 /　 ALPEN</small><h1 id="title">Talflug</h1><button id="go" disabled>Gelände laden …</button></div>
 <div hidden id="aim">─◦─</div>
-<footer><div><small>KM/H</small><strong id="speed">540</strong></div><div id="help">↑ Sinken　 ↓ Steigen　 ← → Kurven　 W S Schub　 B Wetter<br>Leertaste Pause　 R Neustart　 H HUD</div><div id="right"><small>M ÜBER GRUND</small><strong id="alt">–</strong></div></footer></main>
+<footer><div><small>KM/H</small><strong id="speed">540</strong></div><div id="help">↑ Sinken　 ↓ Steigen　 ← → Kurven　 W S Schub　 B Wetter<br>Leertaste Pause　 R Neustart　 H HUD　 L Details</div><div id="right"><small>M ÜBER GRUND</small><strong id="alt">–</strong></div></footer></main>
 <script>window.onerror=()=>{document.querySelector('#title').textContent='WebGL 2 prüfen';document.querySelector('#go').hidden=true}</script>
 <script>
 /*!
@@ -4191,7 +4191,7 @@ function mesh(parent, geo, mat, x = 0, y = 0, z = 0) {
   m.castShadow = m.receiveShadow = true;
   return m;
 }
-const sky = mesh(scene, new T.SphereGeometry(16e3, 48, 32), new T.ShaderMaterial({
+const sky = mesh(scene, new T.SphereGeometry(16e3, 224, 112), new T.ShaderMaterial({
   side: T.BackSide,
   depthWrite: false,
   uniforms: { sun: { value: sunDir }, haze: { value: 0.23 } },
@@ -4432,9 +4432,15 @@ function reflective(color, metalness, roughness, tag) {
   m.customProgramCacheKey = () => String(tag);
   return m;
 }
-const water = mesh(scene, new T.PlaneGeometry(16e3, 16e3), reflective(2385268, 0.24, 0.21, 0.23));
+const water = mesh(scene, new T.PlaneGeometry(16e3, 16e3, 200, 200), reflective(2385268, 0.24, 0.21, 0.23));
 water.rotation.x = -PI / 2;
 water.castShadow = false;
+const surfacePoints = water.geometry.attributes.position;
+for (let i = 0; i < surfacePoints.count; i++) {
+  const x = surfacePoints.getX(i), z = surfacePoints.getY(i);
+  surfacePoints.setZ(i, 0.085 * sin(x * 0.023 + z * 0.011) + 0.053 * cos(x * 0.014 - z * 0.033));
+}
+water.geometry.computeVertexNormals();
 const matrix = new T.Object3D();
 function instances(geo, items, material) {
   let m = new T.InstancedMesh(geo, material || new T.MeshStandardMaterial({ roughness: 0.86 }), items.length);
@@ -4449,7 +4455,7 @@ function instances(geo, items, material) {
   scene.add(m);
   return m;
 }
-const trees = [], homes = [], roofs = [];
+const trees = [], homes = [], houses = [], bridges = [];
 for (let i = 0; i < 47e3; i++) {
   let z = rand() * 15400 - 7700, x = river(z) + (rand() - 0.5) * 4100, y = height(x, z);
   const moisture = 0.6 * noise(x / 220, z / 330) + 0.4 * Math.exp(-y / 540);
@@ -4463,11 +4469,12 @@ for (let i = 0; i < 72; i++) {
     let a = x + j % 4 * 32, b = z + floor(j / 4) * 34, y = height(a, b);
     if (y < 10) continue;
     homes.push([a, y + 2, b, 19, 14, 14, 15128509]);
-    roofs.push([a, y + 12, b, 16, 7, 12, 9455404]);
+    houses.push([a, y + 2, b, 1, 1, 1, 16777215]);
   }
 }
 for (let z = -7e3; z < 7800; z += 1860) {
   let x = river(z);
+  bridges.push([x, 32, z, 1, 1, 1, 16777215]);
   homes.push([x, 32, z, 810, 5, 21, 7761764]);
   for (let j = -5; j <= 5; j++) homes.push([x + j * 54, 13, z, 6, 36, 13, 10130821]);
 }
@@ -4480,13 +4487,130 @@ for (let i = 0; i < vertices.count; i++) {
 }
 pine.computeVertexNormals();
 const windTime = { value: 0 };
-const forests = /* @__PURE__ */ new Map();
-for (const tree of trees) {
-  const key = floor(tree[0] / 480) + 64 * floor(tree[2] / 480);
-  if (!forests.has(key)) forests.set(key, []);
-  forests.get(key).push(tree);
+class Model {
+  xyz = [];
+  tint = [];
+  indices = [];
+  point(p, c) {
+    this.xyz.push(...p);
+    this.tint.push(c.r, c.g, c.b);
+    return this.xyz.length / 3 - 1;
+  }
+  face(a, b, c, d, shade) {
+    const i = this.point(a, shade);
+    this.point(b, shade);
+    this.point(c, shade);
+    this.point(d, shade);
+    this.indices.push(i, i + 1, i + 2, i, i + 2, i + 3);
+  }
+  box(x, y, z, w, h, d, color, angle = 0) {
+    const shade = new C(color), cs = cos(angle), sn = sin(angle);
+    const p = [];
+    for (let k = 0; k < 8; k++) {
+      let u = (k & 2 ? 0.5 : -0.5) * h, v = (k & 4 ? 0.5 : -0.5) * d;
+      p.push([x + (k & 1 ? 0.5 : -0.5) * w, y + cs * u - sn * v, z + sn * u + cs * v]);
+    }
+    for (const [a, b, c, e] of [[0, 2, 3, 1], [4, 5, 7, 6], [1, 3, 7, 5], [0, 4, 6, 2], [0, 1, 5, 4], [2, 6, 7, 3]]) this.face(p[a], p[b], p[c], p[e], shade);
+  }
+  limb(a, b, r, t, color, n = 6) {
+    const dir = b.clone().sub(a).normalize();
+    const u = new V().crossVectors(dir, abs(dir.y) < 0.9 ? new V(0, 1, 0) : new V(1, 0, 0)).normalize();
+    const v = new V().crossVectors(dir, u);
+    const first = this.xyz.length / 3;
+    for (let j = 0; j < n; j++) {
+      const angle = j * 2 * PI / n, radial = u.clone().multiplyScalar(cos(angle)).addScaledVector(v, sin(angle));
+      this.point(a.clone().addScaledVector(radial, r).toArray(), color);
+      this.point(b.clone().addScaledVector(radial, t).toArray(), color);
+      const k = first + j * 2, l = first + (j + 1) % n * 2;
+      this.indices.push(k, l, k + 1, l, l + 1, k + 1);
+    }
+  }
+  finish() {
+    const g = new T.BufferGeometry();
+    g.setAttribute("position", new T.Float32BufferAttribute(this.xyz, 3));
+    g.setAttribute("color", new T.Float32BufferAttribute(this.tint, 3));
+    g.setIndex(this.indices);
+    g.computeVertexNormals();
+    g.computeBoundingSphere();
+    return g;
+  }
 }
-const foliage = new T.MeshStandardMaterial({ roughness: 0.89, side: T.DoubleSide });
+function spruce() {
+  const m = new Model(), bark = new C(9987400);
+  m.limb(new V(0, -0.52, 0), new V(0, 0.5, 0), 0.066, 9e-3, bark, 14);
+  for (let ring = 0; ring < 17; ring++) {
+    const t = ring / 17;
+    for (let j = 0; j < 10; j++) {
+      const angle = j * 0.628319 + ring * 2.4 + 0.12 * sin(j * 17 + ring);
+      const dx = cos(angle), dz = sin(angle), span = (1 - t) * (0.93 + 0.12 * sin(j * 52 + ring));
+      const root = new V(0, -0.27 + 0.76 * t, 0);
+      const tip = root.clone().add(new V(dx * span, -0.085 * span, dz * span));
+      m.limb(root, tip, 0.023 * (1 - t) + 3e-3, 3e-3, bark);
+      for (let k = 0; k < 13; k++) for (let side2 of [-1, 1]) {
+        const f = (k + 0.5) / 14;
+        const a = root.clone().lerp(tip, f);
+        const w = span * (0.32 - 0.2 * f), out = span * (0.14 + 0.025 * sin(k * 9));
+        const b = a.clone().add(new V(dx * out - side2 * dz * w, (-0.056 + 0.052 * sin(k * 3 + ring + j)) * span, dz * out + side2 * dx * w));
+        const color = new C(15859679).multiplyScalar(0.69 + 0.23 * sin(k * 27 + ring + j) + 0.48 * t);
+        m.limb(a, b, 0.071 * (1 - t) + 6e-3, 5e-3, color, 5);
+      }
+    }
+  }
+  return m.finish();
+}
+function chalet(full) {
+  const m = new Model(), wood = 6700072;
+  m.box(0, 0, 0, 19, 14, 14, 15128509);
+  m.box(0, -3.9, 0, 19.35, 6.8, 14.4, 8878955);
+  m.box(5, 9, 1, 1.3, 6, 1.7, 12038039);
+  m.box(5, 12, 1, 1.55, 0.45, 1.95, 5259321);
+  for (const s of [-1, 1]) {
+    const tilt = s * Math.atan(0.5);
+    m.box(0, 8.85, s * 4, 21, 0.35, 9.05, 7877411, tilt);
+    if (full) for (let row = 0; row < 26; row++) for (let column = 0; column < 68; column++) {
+      const z = (row + 0.5) * 8 / 26;
+      m.box((column - 33.5) * 21 / 68, 11.12 - z * 0.5, z * s, 0.301, 0.109, 0.389, new C(10635050).multiplyScalar(0.9 + 0.15 * sin(column * 5 + row)), tilt + 0.046 * s);
+    }
+    for (let j = 0; j < 13; j++) m.box(s * 9.51, 7.15 + j * 0.29, 0, 0.18, 0.3, 13.7 - j * 1.04, wood);
+    for (let x = -7; x <= 7; x += 3.5) for (let y of [0, 4.4]) {
+      m.box(x, y, s * 7.06, 2.1, 2.5, 0.21, wood);
+      m.box(x, y, s * 7.19, 1.78, 2.14, 0.095, 3492182);
+      if (full) {
+        m.box(x, y, s * 7.28, 0.13, 2.14, 0.095, 16047805);
+        m.box(x, y, s * 7.28, 1.78, 0.11, 0.095, 16047805);
+        m.box(x, y - 1.23, s * 7.27, 2.3, 0.14, 0.56, wood);
+      }
+    }
+    m.box(0, 3, s * 7.8, 17, 0.32, 1.82, wood);
+    m.box(0, 4.15, s * 8.6, 17, 0.12, 0.17, wood);
+    if (full) for (let j = -22; j <= 22; j++) m.box(j * 0.38, 3.55, s * 8.6, 0.19, 1.14, 0.15, wood);
+  }
+  return m.finish();
+}
+function viaduct() {
+  const m = new Model();
+  m.box(0, 0, 0, 810, 3, 21, 7892578);
+  m.box(0, 1.52, 0, 810, 0.16, 18.4, 3751490);
+  for (let j = -5; j <= 5; j++) {
+    const x = j * 54;
+    m.box(x, -20, 0, 6, 36, 13, 10130821);
+    m.box(x, -3.45, 0, 9, 2, 20, 8617841);
+    m.box(x, -35, 0, 10, 7, 17, 7826265);
+  }
+  for (let s of [-1, 1]) {
+    m.box(0, -2, s * 6, 810, 1.4, 1.8, 5395027);
+    m.box(0, 1.63, s * 8.4, 810, 0.035, 0.16, 15658702);
+    for (let j = -400; j <= 400; j++) {
+      m.box(j, 2.21, s * 10, 0.098, 1.44, 0.14, 6185313);
+      m.box(j, 2.9, s * 10, 1, 0.13, 0.16, 12502472);
+      m.box(j, 2.28, s * 10, 1, 0.092, 0.11, 8620433);
+    }
+  }
+  for (let j = -40; j <= 40; j++) m.box(j * 10, 1.624, 0, 5, 0.05, 0.22, 16773045);
+  return m.finish();
+}
+const spruceMesh = spruce(), houseMesh = chalet(true), simpleHouse = chalet(false), bridgeMesh = viaduct();
+const foliage = new T.MeshStandardMaterial({ roughness: 0.89, vertexColors: true, side: T.DoubleSide });
 const breeze = `#include <begin_vertex>
 float topWeight=pow(max(0.,position.y+.5),2.);
 transformed.x+=.12*topWeight*sin(windTime*2.7+instanceMatrix[3].x*.088+instanceMatrix[3].z*.14);
@@ -4511,38 +4635,80 @@ foliage.onBeforeCompile = (s) => {
  }`);
   s.fragmentShader = "varying float leafDepth;\n" + s.fragmentShader.replace("#include <lights_fragment_begin>", lighting);
 };
-const distant = new T.ConeGeometry(0.87, 1, 5), stands = [];
-for (const items of forests.values()) {
-  const m = instances(pine, items, foliage);
-  m.customDepthMaterial = castLeaves;
-  m.computeBoundingSphere();
-  stands.push(m);
+const distant = new T.ConeGeometry(0.87, 1, 5), stands = [], villages = [];
+for (const g of [pine, distant]) g.setAttribute("color", new T.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
+const buildings = new T.MeshStandardMaterial({ roughness: 0.82, vertexColors: true });
+let fullDetail = true;
+const silhouette = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: T.DoubleSide });
+const treeDepth = pine.clone();
+treeDepth.setDrawRange(0, 0);
+function cluster(items, geometry, material, size2, collection) {
+  const cells = /* @__PURE__ */ new Map();
+  for (const item of items) {
+    const id = floor(item[0] / size2) + 256 * floor(item[2] / size2);
+    if (!cells.has(id)) cells.set(id, []);
+    cells.get(id).push(item);
+  }
+  for (const values of cells.values()) {
+    const m = instances(geometry, values, material);
+    if (material === foliage) {
+      m.customDepthMaterial = castLeaves;
+      const shadow = instances(treeDepth, values, silhouette);
+      shadow.customDepthMaterial = castLeaves;
+      shadow.onBeforeShadow = () => treeDepth.setDrawRange(0, Infinity);
+      shadow.onAfterShadow = () => treeDepth.setDrawRange(0, 0);
+      m.crownShadow = shadow;
+    }
+    m.computeBoundingSphere();
+    m.boundingSphere.radius += 15;
+    collection.push(m);
+  }
 }
+cluster(trees, spruceMesh, foliage, 160, stands);
+cluster(houses, houseMesh, buildings, 220, villages);
+instances(bridgeMesh, bridges, buildings);
 function updateForest(p) {
   for (const m of stands) {
     const distance = m.boundingSphere.center.distanceTo(p);
-    m.geometry = distance < 1160 ? pine : distant;
+    m.geometry = fullDetail || distance < 475 ? spruceMesh : distance < 1160 ? pine : distant;
     m.visible = distance < 6300;
+    m.castShadow = distance < 475;
+    m.crownShadow.visible = distance >= 475 && distance < 2800;
+  }
+  for (const m of villages) {
+    const distance = m.boundingSphere.center.distanceTo(p);
+    m.geometry = fullDetail || distance < 850 ? houseMesh : simpleHouse;
+    m.visible = distance < 6500;
     m.castShadow = distance < 2800;
   }
 }
-instances(new T.BoxGeometry(), homes);
-let roof = new T.ConeGeometry(1, 1, 4);
-roof.rotateY(PI / 4);
-instances(roof, roofs);
+$("#detail").onclick = () => {
+  fullDetail = !fullDetail;
+  $("#detail").textContent = fullDetail ? "40k \xFCberall" : "Auto-LOD";
+  $("#detail").setAttribute("aria-pressed", String(fullDetail));
+  historyValid = false;
+  if (!running) draw();
+};
 const jet = new T.Group();
 scene.add(jet);
 const paint = reflective(9016732, 0.31, 0.47, 0.77), rim = reflective(4543325, 0.46, 0.32, 0.71), glass = reflective(2574425, 0.38, 0.12, 0.48);
 const graphite = new T.MeshStandardMaterial({ color: 1909030, metalness: 0.4, roughness: 0.5 }), stripe = new T.MeshStandardMaterial({ color: 14700576 });
 function hull(mat, x, sections) {
-  let points = [], idx = [], count = 20;
-  sections.forEach(([z, w, h, y], i) => {
+  const points = [], idx = [], count = 96;
+  for (let ring = 0; ring <= (sections.length - 1) * 11; ring++) {
+    const i = min(floor(ring / 11), sections.length - 2), t = ring / 11 - i;
+    const a = sections[max(0, i - 1)], b = sections[i], c = sections[i + 1], d = sections[min(i + 2, sections.length - 1)];
+    const [z, w, h, y] = b.map((v, k) => {
+      if (!k) return v + (c[k] - v) * t;
+      const first = (c[k] - a[k]) * 0.5, last = (d[k] - v) * 0.5;
+      return v + (c[k] - v) * t * t * (3 - 2 * t) + first * t * (1 - t) * (1 - t) - last * t * t * (1 - t);
+    });
     for (let j = 0; j < count; j++) {
-      let a = j * 2 * PI / count, n = i * count + j, m = i * count + (j + 1) % count;
-      points.push(x + w * cos(a), y + h * sin(a), z);
-      if (i) idx.push(n - count, m - count, n, m - count, m, n);
+      const angle = j * 2 * PI / count, n = ring * count + j, m = ring * count + (j + 1) % count;
+      points.push(x + max(1e-3, w) * cos(angle), y + max(1e-3, h) * sin(angle), z);
+      if (ring) idx.push(n - count, m - count, n, m - count, m, n);
     }
-  });
+  }
   const geo = new T.BufferGeometry();
   geo.setAttribute("position", new T.Float32BufferAttribute(points, 3));
   geo.setIndex(idx);
@@ -4555,8 +4721,22 @@ hull(rim, 0, [[-2.5, 0.51, 0.28, 0.84], [1, 0.49, 0.25, 0.82], [5, 0.32, 0.16, 0
 const flames = [];
 for (let s of [-1, 1]) {
   let foil2 = function(mat, points) {
-    const geo = new T.BufferGeometry().setFromPoints(points.map(([x, z, y]) => new V(x * s, y, z)));
-    geo.setIndex(s > 0 ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]);
+    const [a, b, c, d] = points.map(([x, z, y]) => new V(x * s, y, z));
+    const positions = [], indices = [], span = 24, chord = 12;
+    const raised = mat === paint ? 0.035 : 0;
+    for (let i = 0; i <= span; i++) for (let j = 0; j <= chord; j++) {
+      const u = i / span, v = j / chord;
+      const p = a.clone().lerp(b, u).lerp(d.clone().lerp(c, u), v);
+      p.y += raised * sin(PI * v) * (1 - u);
+      positions.push(...p.toArray());
+      if (i && j) {
+        const n = i * (chord + 1) + j, q = n - chord - 1;
+        indices.push(...s > 0 ? [q - 1, q, n, n, n - 1, q - 1] : [q - 1, n, q, q - 1, n - 1, n]);
+      }
+    }
+    const geo = new T.BufferGeometry();
+    geo.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+    geo.setIndex(indices);
     geo.computeVertexNormals();
     mat.side = T.DoubleSide;
     return mesh(jet, geo, mat);
@@ -4602,6 +4782,22 @@ for (let s of [-1, 1]) {
   flames.push(fire);
   const lamp = mesh(jet, new T.SphereGeometry(0.11, 8, 6), new T.MeshBasicMaterial({ color: s > 0 ? new C(0.1, 6, 0.8) : new C(6, 0.03, 0.01) }), s * 6.66, 0.08, 4.66);
 }
+function triangleCount(g) {
+  return (g.index?.count ?? g.attributes.position.count) / 3;
+}
+const modelCounts = {
+  Jet: jet.children.filter((m) => m.isMesh && !m.material.transparent).reduce((sum, m) => sum + triangleCount(m.geometry), 0),
+  Fichte: triangleCount(spruceMesh),
+  Haus: triangleCount(houseMesh),
+  Br\u00FCcke: triangleCount(bridgeMesh),
+  Gel\u00E4nde: triangleCount(ground),
+  Wasser: triangleCount(water.geometry),
+  Himmel: triangleCount(sky.geometry)
+};
+for (const [name, n] of Object.entries(modelCounts)) {
+  if (n < 4e4) throw new Error(name + " unterschreitet 40.000 Dreiecke");
+}
+$("#detail").title = Object.entries(modelCounts).map(([name, n]) => name + " \xB7 " + n.toLocaleString("de-DE")).join("\n") + "\nVolle Details in allen Entfernungen k\xF6nnen die Bildrate senken.";
 const hdr = renderer.extensions.has("EXT_color_buffer_float");
 const capture = new T.Scene(), captureSky = sky.clone();
 capture.add(captureSky);
@@ -5103,6 +5299,10 @@ function stop(title = "Pause") {
 $("#go").onclick = start;
 $("#pause").onclick = () => stop();
 window.onkeydown = (e) => {
+  if (e.code === "KeyL" && !e.repeat) {
+    $("#detail").click();
+    return;
+  }
   if (e.code === "KeyB" && !e.repeat) {
     $("#weather").click();
     return;
